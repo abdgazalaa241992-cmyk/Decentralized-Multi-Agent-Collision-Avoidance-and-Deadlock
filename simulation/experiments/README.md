@@ -17,6 +17,8 @@ python run_trial.py                          # quick test: one run of each metho
 python montecarlo.py --trials 30 --out results/mc.csv   # main study (~25 min on 2 cores)
 python ablation.py                           # theta_max and unwinding ablations
 python symmetric.py                          # perfectly symmetric cases (no noise)
+python noise_study.py                        # RSVC + noise with 6 noise settings (1080 trials)
+python failure_margin.py                     # angular margins in the failed trials
 python analyze.py results/mc.csv             # table + figures for Chapter 5
 ```
 
@@ -32,6 +34,8 @@ the thesis.
 | `run_trial.py` | One trial: scenario, simulation, metrics |
 | `montecarlo.py` | All trials -> CSV |
 | `ablation.py` | Ablation of `theta_max` and of the unwinding |
+| `noise_study.py` | Sensitivity of `noise` to the strength and duration of the perturbation |
+| `failure_margin.py` | Geometry of the failed trials of the proposed method |
 | `analyze.py` | Summary table and figures |
 | `results/` | CSV files of the runs reported in the thesis |
 

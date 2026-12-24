@@ -1,0 +1,17 @@
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{\textbf{Success (\%) for $N=$}} & \multicolumn{3}{c}{$N=10$} & \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-9}
+\textbf{Setting} & 4 & 6 & 8 & 10 & 12 & $T_{\mathrm{goal}}$ (s) & \textbf{Path} & \textbf{Warn.\ (\%)} & \textbf{Contacts} \\
+\midrule
+$\sigma=0.1$~m/s, every step & 0 & 0 & 0 & 0 & 0 & -- & -- & 47 & 0 \\
+$\sigma=0.2$~m/s, every step & 100 & 100 & 67 & 33 & 10 & 88.1 & 1.19 & 100 & 0 \\
+$\sigma=0.3$~m/s, every step & 100 & 100 & 100 & 97 & 93 & 68.9 & 1.30 & 100 & 0 \\
+\midrule
+$\sigma=0.1$~m/s, every $1$~s & 97 & 100 & 83 & 73 & 63 & 72.6 & 1.25 & 100 & 1 \\
+$\sigma=0.2$~m/s, every $1$~s & 100 & 100 & 90 & 100 & 93 & 47.5 & 1.52 & 100 & 5 \\
+$\sigma=0.3$~m/s, every $1$~s & 100 & 93 & 93 & 93 & 90 & 44.7 & 1.66 & 97 & 9 \\
+\midrule
+\textbf{Proposed} & 100 & 100 & 100 & 97 & 87 & 26.4 & 1.34 & 0 & 0 \\
+\bottomrule
+\end{tabular}

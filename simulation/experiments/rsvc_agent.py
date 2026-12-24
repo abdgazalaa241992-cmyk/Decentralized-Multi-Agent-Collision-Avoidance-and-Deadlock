@@ -1,7 +1,7 @@
 """
 RSVC agent with dynamic vector steering (u0 rotation) -- Monte Carlo version.
 
-This is the controller of `simulation/code/rsvc_steering.py` (the Robotarium script
+This is the controller of `rsvc_final_submission.py` (the Robotarium script
 used for the thesis figures), refactored so that it can be run many times
 without a GUI.  The control logic is unchanged; the only differences are:
   * parameters are passed in a dict instead of module-level globals,
@@ -27,6 +27,7 @@ DEFAULT_PARAMS = dict(
     MAX_ROT_ANGLE=math.pi / 2,
     DEADLOCK_SPEED=0.1,      # deadlock flag when ||u_safe|| < 0.1 m/s (= 0.5 v_max)
     NOISE_STD=0.05,          # only for method="noise": std of the random perturbation (m/s)
+    NOISE_HOLD=1,            # only for method="noise": steps for which one random draw is kept
 )
 
 
@@ -71,6 +72,8 @@ class RSVCAgent:
         self.r_safe = 0
         self.rng = rng if rng is not None else np.random.default_rng()
         self.fix_projection = fix_projection
+        self.noise = np.zeros(2)
+        self.noise_count = 0             # flagged steps so far (for NOISE_HOLD)
 
     # ------------------------------------------------------------------ #
     def get_nominal_velocity(self):
@@ -90,7 +93,10 @@ class RSVCAgent:
         if speed > p["MAX_SPEED"]:
             u_nom = (u_nom / speed) * p["MAX_SPEED"]
         if self.method == "noise" and self.deadlock:
-            u_nom = u_nom + self.rng.normal(0.0, p["NOISE_STD"], 2)
+            if self.noise_count % p["NOISE_HOLD"] == 0:
+                self.noise = self.rng.normal(0.0, p["NOISE_STD"], 2)
+            self.noise_count += 1
+            u_nom = u_nom + self.noise
         return u_nom
 
     def solve_rsvc(self, u_nom, all_agents):

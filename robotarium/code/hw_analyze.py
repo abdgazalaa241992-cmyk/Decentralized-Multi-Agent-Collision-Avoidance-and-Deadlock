@@ -2,8 +2,15 @@
 """
 Figures and metrics for the physical Robotarium experiment (thesis Section 5.2.3).
 
-    python3 hw_analyze.py log.txt                  (log returned by the Robotarium)
+    python3 hw_analyze.py data/log.txt             (log returned by the Robotarium)
     python3 hw_analyze.py rsvc_robotarium_data.npz (older logging script)
+    python3 hw_analyze.py data                     (folder with rsvc_poses.npy,
+                                                    rsvc_theta_deg.npy: full-rate data)
+
+Note: log.txt only holds every LOG_EVERY-th step, so the step at which the
+last robot enters the goal tolerance can be missing from it.  The success
+flag and T_goal are therefore also read from the "[SUCCESS] ... step k" line
+that the submission script prints at full rate.
 
 Writes ../figures/robotarium_hw_traj.pdf, ../figures/robotarium_hw_theta.pdf
 and ../experiments/results/robotarium_hw_table.tex; recompile the thesis
@@ -53,10 +60,26 @@ def load_log(path):
     return P, th, goals, dt, k * dt
 
 
+def logged_success(path):
+    """Step index printed by the submission script on success (full rate), or None."""
+    for line in open(path, errors="ignore"):
+        if "[SUCCESS]" in line and "step" in line:
+            return int(line.split("step")[1].split()[0])
+    return None
+
+
 src = sys.argv[1] if len(sys.argv) > 1 else "log.txt"
 if src.endswith(".npz"):
     d = np.load(src)
     P, th, goals, dt = d["poses"], d["theta_deg"], d["goals"], float(d["dt"])
+    t = np.arange(P.shape[0]) * dt
+elif os.path.isdir(src):
+    P = np.load(os.path.join(src, "rsvc_poses.npy"))
+    th = np.load(os.path.join(src, "rsvc_theta_deg.npy"))
+    dt = 0.033
+    N_ = P.shape[2]
+    ang = 2 * np.pi * np.arange(N_) / N_
+    goals = np.c_[-0.8 * np.cos(ang), -0.8 * np.sin(ang)]
     t = np.arange(P.shape[0]) * dt
 else:
     P, th, goals, dt, t = load_log(src)
@@ -68,6 +91,10 @@ reached = dist_goal <= GOAL_TOL
 first = [np.argmax(reached[:, i]) if reached[:, i].any() else -1 for i in range(N)]
 success = all(f >= 0 for f in first)
 T_goal = t[max(first)] if success else float("nan")
+if not success and not src.endswith(".npz") and not os.path.isdir(src):
+    k_ok = logged_success(src)
+    if k_ok is not None:                      # success happened between logged steps
+        success, T_goal = True, k_ok * dt
 D = np.linalg.norm(xy[:, :, :, None] - xy[:, :, None, :], axis=1)  # (T, N, N)
 D[:, np.arange(N), np.arange(N)] = np.inf
 d_min = float(D.min())

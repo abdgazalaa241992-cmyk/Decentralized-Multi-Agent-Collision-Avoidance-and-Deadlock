@@ -60,6 +60,8 @@ The baseline (`rsvc`) is the same law with `theta` fixed at 0.
 │   │   ├── ablation.py                 ablation of theta_max and of the unwinding
 │   │   ├── symmetric.py                perfectly symmetric cases (no noise)
 │   │   ├── margin_study.py             angular margin vs. escape analysis
+│   │   ├── noise_study.py              RSVC + noise with different noise settings
+│   │   ├── failure_margin.py           angular margins in the failed trials
 │   │   ├── analyze.py                  CSV → table + figures
 │   │   └── results/                    CSV files and trajectories reported in the thesis
 │   └── figures/                        mc_*.pdf, margin_vs_escape.pdf
@@ -69,11 +71,11 @@ The baseline (`rsvc`) is the same law with `theta` fixed at 0.
 │   │   ├── rsvc_robotarium_submit.py   script submitted to the Robotarium testbed
 │   │   └── hw_analyze.py               log → figures + LaTeX table
 │   ├── data/
-│   │   ├── log.txt                     experiment log returned by the testbed (used for the results)
-│   │   ├── rsvc_poses.npy              poses        (steps × 3 × N)
-│   │   ├── rsvc_commands.npy           commands     (steps × 2 × N)
-│   │   ├── rsvc_theta_deg.npy          rotation θ   (N × steps)
-│   │   └── video_run/                  .npy files of the run shown in the video
+│   │   └── video_run/                  the run reported in the thesis and shown in the video
+│   │       ├── log.txt                     log returned by the testbed (every 2nd step)
+│   │       ├── rsvc_poses.npy              poses        (steps × 3 × N)
+│   │       ├── rsvc_commands.npy           commands     (steps × 2 × N)
+│   │       └── rsvc_theta_deg.npy          rotation θ   (N × steps)
 │   ├── figures/                        robotarium_hw_traj.pdf, robotarium_hw_theta.pdf
 │   └── experiments/results/            robotarium_hw_table.tex
 │
@@ -114,6 +116,8 @@ python run_trial.py                          # quick test: one run of each metho
 python montecarlo.py --trials 30 --out results/mc.csv   # main study
 python ablation.py                           # theta_max and unwinding ablations
 python symmetric.py                          # perfectly symmetric cases
+python noise_study.py                        # RSVC + noise: strength and duration of the noise
+python failure_margin.py                     # geometry of the failed trials
 python analyze.py results/mc.csv             # table + figures
 ```
 Outputs go to `simulation/experiments/results/` and `simulation/figures/`.
@@ -145,7 +149,7 @@ More details: [`simulation/experiments/README.md`](simulation/experiments/README
 ### Regenerate the figures and the table
 ```bash
 cd robotarium/code
-python hw_analyze.py ../data/log.txt
+python hw_analyze.py ../data/video_run           # full-rate data (or ../data/video_run/log.txt)
 ```
 Outputs go to `robotarium/figures/` and `robotarium/experiments/results/`.
 
@@ -218,9 +222,9 @@ More details: [`ROS2/ros2/README.md`](ROS2/ros2/README.md).
 | RSVC (baseline) | no — deadlock | – | – | 0.46 | 0 |
 
 ### Physical Robotarium (10 GRITSbots, circle swap)
-| Run | Success | Path ratio | d_min (m) | θ_max (°) |
-|---|---|---|---|---|
-| Proposed | no (not all robots within 5 cm of their goals) | 1.32 | 0.149 | 90.0 |
+| Run | Success | T_goal (s) | Path ratio | d_min (m) | θ_max (°) |
+|---|---|---|---|---|---|
+| Proposed | yes | 27.3 | 1.32 | 0.149 | 90.0 |
 
 `d_min` is the smallest centre-to-centre distance between any two robots over
 the run. Full tables: `*/experiments/results/*.tex`; figures: `*/figures/*.pdf`;
